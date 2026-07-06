@@ -1,0 +1,12 @@
+{
+  "name": "trapdoor-game",
+  "version": "1.0.0",
+  "description": "Trapdoor - Survival Duel Game",
+  "main": "index.html",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

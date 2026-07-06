@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Trapdoor - Survival Duel</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Survive a collapsing grid of cracking tiles and traps in Trapdoor, a tense, premium browser survival duel against an advanced AI bot.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Ambient background particles (controlled by CSS & JS themes) -->
+    <div id="ambient-particles" class="theme-ambient"></div>
+    <div id="screen-crack-overlay" class="screen-crack"></div>
+    <div id="flash-overlay" class="flash"></div>
+
+    <!-- 1. HOME SCREEN -->
+    <div id="home-screen" class="screen active">
+      <div class="header-section">
+        <h1 class="game-title">TRAP<span>DOOR</span></h1>
+        <p class="tagline">Survive. Deceive. Watch them fall.</p>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Pre-game Settings Card -->
+        <div class="settings-card glass-panel">
+          <h3>Match Setup</h3>
+
+          <div class="setting-group">
+            <label>Game Mode</label>
+            <div class="toggle-buttons" data-setting="gameMode">
+              <button class="active" data-value="bot">VS Bot</button>
+              <button data-value="multiplayer">Local 1v1</button>
+            </div>
+          </div>
+          
+          <div class="setting-group collapsible-setting">
+            <label>Difficulty</label>
+            <div class="toggle-buttons" data-setting="difficulty">
+              <button class="active" data-value="easy">Easy</button>
+              <button data-value="medium">Medium</button>
+              <button data-value="hard">Hard</button>
+              <button data-value="insane">Insane</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Grid Size</label>
+            <div class="toggle-buttons" data-setting="gridSize">
+              <button data-value="5">Small (5x5)</button>
+              <button class="active" data-value="7">Medium (7x7)</button>
+              <button data-value="9">Large (9x9)</button>
+              <button data-value="chaos">Chaos (12x12)</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Match Speed</label>
+            <div class="toggle-buttons" data-setting="speed">
+              <button data-value="normal" class="active">Normal</button>
+              <button data-value="fast">Fast</button>
+              <button data-value="turbo">Turbo</button>
+            </div>
+          </div>
+
+          <div class="setting-group collapsible-setting">
+            <label>Bot Behavior</label>
+            <div class="toggle-buttons" data-setting="botStyle">
+              <button data-value="cautious">Cautious</button>
+              <button data-value="aggressive" class="active">Aggressive</button>
+              <button data-value="unpredictable">Random</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customization Card -->
+        <div class="settings-card glass-panel">
+          <h3>Appearance</h3>
+
+          <div class="setting-group">
+            <label>Player Skin</label>
+            <div class="skin-selector" id="skin-selector">
+              <div class="skin-option active" data-skin="shadow">
+                <div class="skin-preview shadow-skin"></div>
+                <span>Shadow Runner</span>
+              </div>
+              <div class="skin-option" data-skin="neon">
+                <div class="skin-preview neon-skin"></div>
+                <span>Neon Knight</span>
+              </div>
+              <div class="skin-option" data-skin="golem">
+                <div class="skin-preview golem-skin"></div>
+                <span>Golem</span>
+              </div>
+              <div class="skin-option" data-skin="ghost">
+                <div class="skin-preview ghost-skin"></div>
+                <span>Ghost</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Arena Theme</label>
+            <div class="theme-selector" id="theme-selector">
+              <button class="theme-btn active" data-theme="ruins" style="--btn-color: #7bb062">Ancient Ruins</button>
+              <button class="theme-btn" data-theme="cyber" style="--btn-color: #00f0ff">Cyber Vault</button>
+              <button class="theme-btn" data-theme="volcanic" style="--btn-color: #ff5500">Volcanic Cavern</button>
+              <button class="theme-btn" data-theme="ice" style="--btn-color: #92e0ff">Ice Temple</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-section">
+        <button id="play-button" class="btn-primary">PLAY</button>
+      </div>
+    </div>
+
+    <!-- 2. COUNTDOWN SCREEN -->
+    <div id="countdown-screen" class="screen">
+      <div class="countdown-wrap">
+        <span id="countdown-number">3</span>
+        <span id="countdown-label">READY</span>
+      </div>
+    </div>
+
+    <!-- 3. GAMEPLAY SCREEN -->
+    <div id="game-screen" class="screen">
+      <div id="game-hud" class="glass-panel">
+        <div class="hud-item">
+          <span class="label">TILES LEFT</span>
+          <span id="hud-tiles" class="value">49</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">TIME</span>
+          <span id="hud-timer" class="value">00:00</span>
+        </div>
+        <div class="hud-item flex-right">
+          <button id="mute-button" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+        </div>
+      </div>
+
+      <!-- Game Canvas Container -->
+      <div id="canvas-container">
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <!-- Mobile / On-screen Controllers -->
+      <div id="mobile-controls">
+        <div class="dpad">
+          <button id="ctrl-up" class="dpad-btn up">▲</button>
+          <div class="dpad-middle">
+            <button id="ctrl-left" class="dpad-btn left">◀</button>
+            <div class="dpad-center"></div>
+            <button id="ctrl-right" class="dpad-btn right">▶</button>
+          </div>
+          <button id="ctrl-down" class="dpad-btn down">▼</button>
+        </div>
+
+        <button id="fake-step-button" class="btn-fake-step">
+          <span class="fake-step-glow"></span>
+          FAKE STEP (SPACE)
+        </button>
+      </div>
+
+      <!-- Multiplayer On-screen Controllers -->
+      <div id="multiplayer-mobile-controls">
+        <button id="p1-fake-button" class="multiplayer-btn p1-btn">
+          P1 FAKE
+        </button>
+        <button id="p2-fake-button" class="multiplayer-btn p2-btn">
+          P2 FAKE
+        </button>
+      </div>
+
+      <!-- Desktop tips -->
+      <div id="desktop-instructions" class="instructions">
+        <span id="instructions-solo">Use Arrow Keys or WASD to move. Press Space to Fake Step.</span>
+        <span id="instructions-multi" style="display: none;">Player 1 (Cyan): Arrow Keys (Move), / or Enter (Fake Step) | Player 2 (Red): WASD Keys (Move), Space (Fake Step)</span>
+      </div>
+    </div>
+
+    <!-- 4. END GAME SCREEN -->
+    <div id="gameover-screen" class="screen">
+      <div class="gameover-card glass-panel">
+        <h2 id="gameover-title" class="victory-text">VICTORY</h2>
+        <p id="share-callout" class="share-text">You successfully lured the bot into collapsing tiles!</p>
+
+        <!-- Dynamic Mini Replay Viewport -->
+        <div class="replay-section">
+          <span class="replay-badge">HIGHLIGHT REPLAY</span>
+          <canvas id="replay-canvas"></canvas>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-replay" class="btn-primary">PLAY AGAIN</button>
+          <button id="btn-settings" class="btn-secondary">CHANGE SETTINGS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

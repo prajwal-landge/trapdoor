@@ -77,11 +77,3 @@ Before launching a match, you can fully configure your game:
   * **P1 FAKE** button sits at the bottom-right corner.
   * **P2 FAKE** button sits at the top-left corner and is **rotated 180 degrees** so it faces Player 2.
 
----
-
-## 💎 Premium Design & Audio Cues
-
-* **Glassmorphism Panels**: Modern translucent dashboard styling with glowing borders.
-* **Highlight Replay**: When the game ends, the gameover screen plays a mini highlight replay on a canvas element, showing the last 15 seconds of movement, collapses, and bluffs.
-* **Screen Shake**: Collapses and trap triggers prompt a satisfying layout shake.
-* **Heartbeat Audio Cues**: Heartbeat sound effects play during matches, speeding up dynamically as the remaining tiles count drops.
